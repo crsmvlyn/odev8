@@ -1,0 +1,552 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="dbSinavOgrenciModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="TBLDERSLER">
+          <Key>
+            <PropertyRef Name="DERSID" />
+          </Key>
+          <Property Name="DERSID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DERSAD" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="TBLKULUPLER">
+          <Key>
+            <PropertyRef Name="KULUPID" />
+          </Key>
+          <Property Name="KULUPID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="KULUPAD" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="TBLNOTLAR">
+          <Key>
+            <PropertyRef Name="NOTID" />
+          </Key>
+          <Property Name="NOTID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DERS" Type="int" Nullable="false" />
+          <Property Name="OGRENCI" Type="int" Nullable="false" />
+          <Property Name="SINAV1" Type="int" />
+          <Property Name="SINAV2" Type="int" />
+          <Property Name="SINAV3" Type="int" />
+          <Property Name="ORTALAMA" Type="decimal" Precision="5" Scale="2" />
+          <Property Name="DURUM" Type="bit" />
+        </EntityType>
+        <EntityType Name="TBLOGRENCI">
+          <Key>
+            <PropertyRef Name="OgrenciID" />
+          </Key>
+          <Property Name="OgrenciID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OgrenciAd" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="OgrenciSoyad" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="OgrenciFoto" Type="nvarchar" MaxLength="250" />
+          <Property Name="KulupID" Type="int" />
+        </EntityType>
+        <Association Name="FK_TBLNOTLAR_DERS">
+          <End Role="TBLDERSLER" Type="Self.TBLDERSLER" Multiplicity="1" />
+          <End Role="TBLNOTLAR" Type="Self.TBLNOTLAR" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLDERSLER">
+              <PropertyRef Name="DERSID" />
+            </Principal>
+            <Dependent Role="TBLNOTLAR">
+              <PropertyRef Name="DERS" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TBLNOTLAR_OGRENCI">
+          <End Role="TBLOGRENCI" Type="Self.TBLOGRENCI" Multiplicity="1" />
+          <End Role="TBLNOTLAR" Type="Self.TBLNOTLAR" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLOGRENCI">
+              <PropertyRef Name="OgrenciID" />
+            </Principal>
+            <Dependent Role="TBLNOTLAR">
+              <PropertyRef Name="OGRENCI" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TBLOGRENCI_KULUP">
+          <End Role="TBLKULUPLER" Type="Self.TBLKULUPLER" Multiplicity="0..1" />
+          <End Role="TBLOGRENCI" Type="Self.TBLOGRENCI" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLKULUPLER">
+              <PropertyRef Name="KULUPID" />
+            </Principal>
+            <Dependent Role="TBLOGRENCI">
+              <PropertyRef Name="KulupID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="fn_DersNotListesi" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="DersID" Type="int" Mode="In" />
+          <ReturnType>
+            <CollectionType>
+              <RowType>
+                <Property Name="AdSoyad" Type="nvarchar" MaxLength="101" Nullable="false" />
+                <Property Name="SINAV1" Type="int" />
+                <Property Name="SINAV2" Type="int" />
+                <Property Name="SINAV3" Type="int" />
+                <Property Name="ORTALAMA" Type="decimal" Precision="5" Scale="2" />
+                <Property Name="DurumMetni" Type="varchar" MaxLength="5" Nullable="false" />
+              </RowType>
+            </CollectionType>
+          </ReturnType>
+        </Function>
+        <Function Name="fn_GenelBasariPuani" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="decimal">
+          <Parameter Name="OgrenciID" Type="int" Mode="In" />
+        </Function>
+        <Function Name="fn_KulupBasariRaporu" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <ReturnType>
+            <CollectionType>
+              <RowType>
+                <Property Name="KULUPAD" Type="nvarchar" MaxLength="50" Nullable="false" />
+                <Property Name="UyeSayisi" Type="int" />
+                <Property Name="OrtalamaBasari" Type="decimal" Precision="38" Scale="6" />
+                <Property Name="BasariYuzdesi" Type="decimal" Precision="33" Scale="11" />
+              </RowType>
+            </CollectionType>
+          </ReturnType>
+        </Function>
+        <Function Name="fn_OgrenciNotOzet" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="OgrenciID" Type="int" Mode="In" />
+          <ReturnType>
+            <CollectionType>
+              <RowType>
+                <Property Name="ToplamDers" Type="int" />
+                <Property Name="GecenDers" Type="int" />
+                <Property Name="KalanDers" Type="int" />
+                <Property Name="GenelOrt" Type="decimal" Precision="38" Scale="6" />
+                <Property Name="EnYuksekNot" Type="decimal" Precision="5" Scale="2" />
+                <Property Name="EnDusukNot" Type="decimal" Precision="5" Scale="2" />
+              </RowType>
+            </CollectionType>
+          </ReturnType>
+        </Function>
+        <Function Name="fn_OzelFiltre" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="MinOrt" Type="decimal" Mode="In" />
+          <Parameter Name="MaxOrt" Type="decimal" Mode="In" />
+          <Parameter Name="DersID" Type="int" Mode="In" />
+          <Parameter Name="Durum" Type="bit" Mode="In" />
+          <ReturnType>
+            <CollectionType>
+              <RowType>
+                <Property Name="NOTID" Type="int" Nullable="false" />
+                <Property Name="DERS" Type="int" Nullable="false" />
+                <Property Name="OGRENCI" Type="int" Nullable="false" />
+                <Property Name="SINAV1" Type="int" />
+                <Property Name="SINAV2" Type="int" />
+                <Property Name="SINAV3" Type="int" />
+                <Property Name="ORTALAMA" Type="decimal" Precision="5" Scale="2" />
+                <Property Name="DURUM" Type="bit" />
+              </RowType>
+            </CollectionType>
+          </ReturnType>
+        </Function>
+        <Function Name="fn_ZayifOgrenciler" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <ReturnType>
+            <CollectionType>
+              <RowType>
+                <Property Name="OgrenciAd" Type="nvarchar" MaxLength="50" Nullable="false" />
+                <Property Name="SINAV1" Type="int" />
+                <Property Name="SinifOrtalamasi" Type="int" />
+              </RowType>
+            </CollectionType>
+          </ReturnType>
+        </Function>
+        <Function Name="sp_DersBasariRaporu" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="DersID" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_KulupOgrenciSil" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="KulupID" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_NotEkleKontrollu" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="OgrenciID" Type="int" Mode="In" />
+          <Parameter Name="DersID" Type="int" Mode="In" />
+          <Parameter Name="Sinav1" Type="int" Mode="In" />
+          <Parameter Name="Sinav2" Type="int" Mode="In" />
+          <Parameter Name="Sinav3" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_NotGuncelle" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="NotID" Type="int" Mode="In" />
+          <Parameter Name="S1" Type="int" Mode="In" />
+          <Parameter Name="S2" Type="int" Mode="In" />
+          <Parameter Name="S3" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_OgrenciDetayGetir" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="OgrenciID" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_OgrenciSilTam" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="OgrenciID" Type="int" Mode="In" />
+        </Function>
+        <EntityContainer Name="dbSinavOgrenciModelStoreContainer">
+          <EntitySet Name="TBLDERSLER" EntityType="Self.TBLDERSLER" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TBLKULUPLER" EntityType="Self.TBLKULUPLER" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TBLNOTLAR" EntityType="Self.TBLNOTLAR" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TBLOGRENCI" EntityType="Self.TBLOGRENCI" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_TBLNOTLAR_DERS" Association="Self.FK_TBLNOTLAR_DERS">
+            <End Role="TBLDERSLER" EntitySet="TBLDERSLER" />
+            <End Role="TBLNOTLAR" EntitySet="TBLNOTLAR" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TBLNOTLAR_OGRENCI" Association="Self.FK_TBLNOTLAR_OGRENCI">
+            <End Role="TBLOGRENCI" EntitySet="TBLOGRENCI" />
+            <End Role="TBLNOTLAR" EntitySet="TBLNOTLAR" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TBLOGRENCI_KULUP" Association="Self.FK_TBLOGRENCI_KULUP">
+            <End Role="TBLKULUPLER" EntitySet="TBLKULUPLER" />
+            <End Role="TBLOGRENCI" EntitySet="TBLOGRENCI" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="dbSinavOgrenciModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="TBLDERSLER">
+          <Key>
+            <PropertyRef Name="DERSID" />
+          </Key>
+          <Property Name="DERSID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DERSAD" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="TBLNOTLAR" Relationship="Self.FK_TBLNOTLAR_DERS" FromRole="TBLDERSLER" ToRole="TBLNOTLAR" />
+        </EntityType>
+        <EntityType Name="TBLKULUPLER">
+          <Key>
+            <PropertyRef Name="KULUPID" />
+          </Key>
+          <Property Name="KULUPID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="KULUPAD" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="TBLOGRENCI" Relationship="Self.FK_TBLOGRENCI_KULUP" FromRole="TBLKULUPLER" ToRole="TBLOGRENCI" />
+        </EntityType>
+        <EntityType Name="TBLNOTLAR">
+          <Key>
+            <PropertyRef Name="NOTID" />
+          </Key>
+          <Property Name="NOTID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DERS" Type="Int32" Nullable="false" />
+          <Property Name="OGRENCI" Type="Int32" Nullable="false" />
+          <Property Name="SINAV1" Type="Int32" />
+          <Property Name="SINAV2" Type="Int32" />
+          <Property Name="SINAV3" Type="Int32" />
+          <Property Name="ORTALAMA" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="DURUM" Type="Boolean" />
+          <NavigationProperty Name="TBLDERSLER" Relationship="Self.FK_TBLNOTLAR_DERS" FromRole="TBLNOTLAR" ToRole="TBLDERSLER" />
+          <NavigationProperty Name="TBLOGRENCI" Relationship="Self.FK_TBLNOTLAR_OGRENCI" FromRole="TBLNOTLAR" ToRole="TBLOGRENCI" />
+        </EntityType>
+        <EntityType Name="TBLOGRENCI">
+          <Key>
+            <PropertyRef Name="OgrenciID" />
+          </Key>
+          <Property Name="OgrenciID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OgrenciAd" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OgrenciSoyad" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OgrenciFoto" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="KulupID" Type="Int32" />
+          <NavigationProperty Name="TBLKULUPLER" Relationship="Self.FK_TBLOGRENCI_KULUP" FromRole="TBLOGRENCI" ToRole="TBLKULUPLER" />
+          <NavigationProperty Name="TBLNOTLAR" Relationship="Self.FK_TBLNOTLAR_OGRENCI" FromRole="TBLOGRENCI" ToRole="TBLNOTLAR" />
+        </EntityType>
+        <Association Name="FK_TBLNOTLAR_DERS">
+          <End Role="TBLDERSLER" Type="Self.TBLDERSLER" Multiplicity="1" />
+          <End Role="TBLNOTLAR" Type="Self.TBLNOTLAR" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLDERSLER">
+              <PropertyRef Name="DERSID" />
+            </Principal>
+            <Dependent Role="TBLNOTLAR">
+              <PropertyRef Name="DERS" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TBLOGRENCI_KULUP">
+          <End Role="TBLKULUPLER" Type="Self.TBLKULUPLER" Multiplicity="0..1" />
+          <End Role="TBLOGRENCI" Type="Self.TBLOGRENCI" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLKULUPLER">
+              <PropertyRef Name="KULUPID" />
+            </Principal>
+            <Dependent Role="TBLOGRENCI">
+              <PropertyRef Name="KulupID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TBLNOTLAR_OGRENCI">
+          <End Role="TBLOGRENCI" Type="Self.TBLOGRENCI" Multiplicity="1" />
+          <End Role="TBLNOTLAR" Type="Self.TBLNOTLAR" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TBLOGRENCI">
+              <PropertyRef Name="OgrenciID" />
+            </Principal>
+            <Dependent Role="TBLNOTLAR">
+              <PropertyRef Name="OGRENCI" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="dbSinavOgrenciEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="TBLDERSLER" EntityType="Self.TBLDERSLER" />
+          <EntitySet Name="TBLKULUPLER" EntityType="Self.TBLKULUPLER" />
+          <EntitySet Name="TBLNOTLAR" EntityType="Self.TBLNOTLAR" />
+          <EntitySet Name="TBLOGRENCI" EntityType="Self.TBLOGRENCI" />
+          <AssociationSet Name="FK_TBLNOTLAR_DERS" Association="Self.FK_TBLNOTLAR_DERS">
+            <End Role="TBLDERSLER" EntitySet="TBLDERSLER" />
+            <End Role="TBLNOTLAR" EntitySet="TBLNOTLAR" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TBLOGRENCI_KULUP" Association="Self.FK_TBLOGRENCI_KULUP">
+            <End Role="TBLKULUPLER" EntitySet="TBLKULUPLER" />
+            <End Role="TBLOGRENCI" EntitySet="TBLOGRENCI" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TBLNOTLAR_OGRENCI" Association="Self.FK_TBLNOTLAR_OGRENCI">
+            <End Role="TBLOGRENCI" EntitySet="TBLOGRENCI" />
+            <End Role="TBLNOTLAR" EntitySet="TBLNOTLAR" />
+          </AssociationSet>
+          <FunctionImport Name="sp_DersBasariRaporu" ReturnType="Collection(dbSinavOgrenciModel.sp_DersBasariRaporu_Result)">
+          <Parameter Name="DersID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_KulupOgrenciSil" ReturnType="Collection(Int32)">
+          <Parameter Name="KulupID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_NotEkleKontrollu">
+            <Parameter Name="OgrenciID" Mode="In" Type="Int32" />
+            <Parameter Name="DersID" Mode="In" Type="Int32" />
+            <Parameter Name="Sinav1" Mode="In" Type="Int32" />
+            <Parameter Name="Sinav2" Mode="In" Type="Int32" />
+            <Parameter Name="Sinav3" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_NotGuncelle">
+            <Parameter Name="NotID" Mode="In" Type="Int32" />
+            <Parameter Name="S1" Mode="In" Type="Int32" />
+            <Parameter Name="S2" Mode="In" Type="Int32" />
+            <Parameter Name="S3" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_OgrenciDetayGetir" ReturnType="Collection(dbSinavOgrenciModel.sp_OgrenciDetayGetir_Result)">
+          <Parameter Name="OgrenciID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="fn_DersNotListesi" IsComposable="true" ReturnType="Collection(dbSinavOgrenciModel.fn_DersNotListesi_Result)">
+          <Parameter Name="DersID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="fn_KulupBasariRaporu" IsComposable="true" ReturnType="Collection(dbSinavOgrenciModel.fn_KulupBasariRaporu_Result)" />
+          <FunctionImport Name="fn_OgrenciNotOzet" IsComposable="true" ReturnType="Collection(dbSinavOgrenciModel.fn_OgrenciNotOzet_Result)">
+          <Parameter Name="OgrenciID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="fn_OzelFiltre" IsComposable="true" ReturnType="Collection(dbSinavOgrenciModel.fn_OzelFiltre_Result)">
+            <Parameter Name="MinOrt" Mode="In" Type="Decimal" />
+            <Parameter Name="MaxOrt" Mode="In" Type="Decimal" />
+            <Parameter Name="DersID" Mode="In" Type="Int32" />
+            <Parameter Name="Durum" Mode="In" Type="Boolean" />
+          </FunctionImport>
+          <FunctionImport Name="fn_ZayifOgrenciler" IsComposable="true" ReturnType="Collection(dbSinavOgrenciModel.fn_ZayifOgrenciler_Result)" />
+          <FunctionImport Name="sp_OgrenciSilTam">
+            <Parameter Name="OgrenciID" Mode="In" Type="Int32" />
+          </FunctionImport>
+        </EntityContainer>
+        <ComplexType Name="sp_DersBasariRaporu_Result">
+          <Property Type="Int32" Name="ToplamOgrenci" Nullable="true" />
+          <Property Type="Int32" Name="GecenSayisi" Nullable="true" />
+          <Property Type="Int32" Name="KalanSayisi" Nullable="true" />
+          <Property Type="Decimal" Name="BasariYuzdesi" Nullable="true" Precision="38" Scale="6" />
+          <Property Type="Decimal" Name="EnYuksekOrtalama" Nullable="true" Precision="5" Scale="2" />
+          <Property Type="String" Name="SampiyonOgrenci" Nullable="true" MaxLength="101" />
+        </ComplexType>
+        <ComplexType Name="sp_OgrenciDetayGetir_Result">
+          <Property Type="String" Name="AdSoyad" Nullable="false" MaxLength="101" />
+          <Property Type="String" Name="KULUPAD" Nullable="true" MaxLength="50" />
+          <Property Type="String" Name="DERSAD" Nullable="false" MaxLength="50" />
+          <Property Type="Int32" Name="SINAV1" Nullable="true" />
+          <Property Type="Int32" Name="SINAV2" Nullable="true" />
+          <Property Type="Int32" Name="SINAV3" Nullable="true" />
+          <Property Type="Decimal" Name="ORTALAMA" Nullable="true" Precision="5" Scale="2" />
+          <Property Type="String" Name="DURUM_METNI" Nullable="false" MaxLength="5" />
+        </ComplexType>
+        <ComplexType Name="fn_DersNotListesi_Result">
+          <Property Type="String" Name="AdSoyad" Nullable="false" MaxLength="101" />
+          <Property Type="Int32" Name="SINAV1" Nullable="true" />
+          <Property Type="Int32" Name="SINAV2" Nullable="true" />
+          <Property Type="Int32" Name="SINAV3" Nullable="true" />
+          <Property Type="Decimal" Name="ORTALAMA" Nullable="true" Precision="5" Scale="2" />
+          <Property Type="String" Name="DurumMetni" Nullable="false" MaxLength="5" />
+        </ComplexType>
+        <ComplexType Name="fn_KulupBasariRaporu_Result">
+          <Property Type="String" Name="KULUPAD" Nullable="false" MaxLength="50" />
+          <Property Type="Int32" Name="UyeSayisi" Nullable="true" />
+          <Property Type="Decimal" Name="OrtalamaBasari" Nullable="true" Precision="38" Scale="6" />
+          <Property Type="Decimal" Name="BasariYuzdesi" Nullable="true" Precision="33" Scale="11" />
+        </ComplexType>
+        <ComplexType Name="fn_OgrenciNotOzet_Result">
+          <Property Type="Int32" Name="ToplamDers" Nullable="true" />
+          <Property Type="Int32" Name="GecenDers" Nullable="true" />
+          <Property Type="Int32" Name="KalanDers" Nullable="true" />
+          <Property Type="Decimal" Name="GenelOrt" Nullable="true" Precision="38" Scale="6" />
+          <Property Type="Decimal" Name="EnYuksekNot" Nullable="true" Precision="5" Scale="2" />
+          <Property Type="Decimal" Name="EnDusukNot" Nullable="true" Precision="5" Scale="2" />
+        </ComplexType>
+        <ComplexType Name="fn_OzelFiltre_Result">
+          <Property Type="Int32" Name="NOTID" Nullable="false" />
+          <Property Type="Int32" Name="DERS" Nullable="false" />
+          <Property Type="Int32" Name="OGRENCI" Nullable="false" />
+          <Property Type="Int32" Name="SINAV1" Nullable="true" />
+          <Property Type="Int32" Name="SINAV2" Nullable="true" />
+          <Property Type="Int32" Name="SINAV3" Nullable="true" />
+          <Property Type="Decimal" Name="ORTALAMA" Nullable="true" Precision="5" Scale="2" />
+          <Property Type="Boolean" Name="DURUM" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="fn_ZayifOgrenciler_Result">
+          <Property Type="String" Name="OgrenciAd" Nullable="false" MaxLength="50" />
+          <Property Type="Int32" Name="SINAV1" Nullable="true" />
+          <Property Type="Int32" Name="SinifOrtalamasi" Nullable="true" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="dbSinavOgrenciModelStoreContainer" CdmEntityContainer="dbSinavOgrenciEntities">
+          <EntitySetMapping Name="TBLDERSLER">
+            <EntityTypeMapping TypeName="dbSinavOgrenciModel.TBLDERSLER">
+              <MappingFragment StoreEntitySet="TBLDERSLER">
+                <ScalarProperty Name="DERSID" ColumnName="DERSID" />
+                <ScalarProperty Name="DERSAD" ColumnName="DERSAD" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TBLKULUPLER">
+            <EntityTypeMapping TypeName="dbSinavOgrenciModel.TBLKULUPLER">
+              <MappingFragment StoreEntitySet="TBLKULUPLER">
+                <ScalarProperty Name="KULUPID" ColumnName="KULUPID" />
+                <ScalarProperty Name="KULUPAD" ColumnName="KULUPAD" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TBLNOTLAR">
+            <EntityTypeMapping TypeName="dbSinavOgrenciModel.TBLNOTLAR">
+              <MappingFragment StoreEntitySet="TBLNOTLAR">
+                <ScalarProperty Name="NOTID" ColumnName="NOTID" />
+                <ScalarProperty Name="DERS" ColumnName="DERS" />
+                <ScalarProperty Name="OGRENCI" ColumnName="OGRENCI" />
+                <ScalarProperty Name="SINAV1" ColumnName="SINAV1" />
+                <ScalarProperty Name="SINAV2" ColumnName="SINAV2" />
+                <ScalarProperty Name="SINAV3" ColumnName="SINAV3" />
+                <ScalarProperty Name="ORTALAMA" ColumnName="ORTALAMA" />
+                <ScalarProperty Name="DURUM" ColumnName="DURUM" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TBLOGRENCI">
+            <EntityTypeMapping TypeName="dbSinavOgrenciModel.TBLOGRENCI">
+              <MappingFragment StoreEntitySet="TBLOGRENCI">
+                <ScalarProperty Name="OgrenciID" ColumnName="OgrenciID" />
+                <ScalarProperty Name="OgrenciAd" ColumnName="OgrenciAd" />
+                <ScalarProperty Name="OgrenciSoyad" ColumnName="OgrenciSoyad" />
+                <ScalarProperty Name="OgrenciFoto" ColumnName="OgrenciFoto" />
+                <ScalarProperty Name="KulupID" ColumnName="KulupID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="sp_DersBasariRaporu" FunctionName="dbSinavOgrenciModel.Store.sp_DersBasariRaporu">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.sp_DersBasariRaporu_Result">
+                <ScalarProperty Name="ToplamOgrenci" ColumnName="ToplamOgrenci" />
+                <ScalarProperty Name="GecenSayisi" ColumnName="GecenSayisi" />
+                <ScalarProperty Name="KalanSayisi" ColumnName="KalanSayisi" />
+                <ScalarProperty Name="BasariYuzdesi" ColumnName="BasariYuzdesi" />
+                <ScalarProperty Name="EnYuksekOrtalama" ColumnName="EnYuksekOrtalama" />
+                <ScalarProperty Name="SampiyonOgrenci" ColumnName="SampiyonOgrenci" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_KulupOgrenciSil" FunctionName="dbSinavOgrenciModel.Store.sp_KulupOgrenciSil" />
+          <FunctionImportMapping FunctionImportName="sp_NotEkleKontrollu" FunctionName="dbSinavOgrenciModel.Store.sp_NotEkleKontrollu" />
+          <FunctionImportMapping FunctionImportName="sp_NotGuncelle" FunctionName="dbSinavOgrenciModel.Store.sp_NotGuncelle" />
+          <FunctionImportMapping FunctionImportName="sp_OgrenciDetayGetir" FunctionName="dbSinavOgrenciModel.Store.sp_OgrenciDetayGetir">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.sp_OgrenciDetayGetir_Result">
+                <ScalarProperty Name="AdSoyad" ColumnName="AdSoyad" />
+                <ScalarProperty Name="KULUPAD" ColumnName="KULUPAD" />
+                <ScalarProperty Name="DERSAD" ColumnName="DERSAD" />
+                <ScalarProperty Name="SINAV1" ColumnName="SINAV1" />
+                <ScalarProperty Name="SINAV2" ColumnName="SINAV2" />
+                <ScalarProperty Name="SINAV3" ColumnName="SINAV3" />
+                <ScalarProperty Name="ORTALAMA" ColumnName="ORTALAMA" />
+                <ScalarProperty Name="DURUM_METNI" ColumnName="DURUM_METNI" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="fn_DersNotListesi" FunctionName="dbSinavOgrenciModel.Store.fn_DersNotListesi">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.fn_DersNotListesi_Result">
+                <ScalarProperty Name="AdSoyad" ColumnName="AdSoyad" />
+                <ScalarProperty Name="SINAV1" ColumnName="SINAV1" />
+                <ScalarProperty Name="SINAV2" ColumnName="SINAV2" />
+                <ScalarProperty Name="SINAV3" ColumnName="SINAV3" />
+                <ScalarProperty Name="ORTALAMA" ColumnName="ORTALAMA" />
+                <ScalarProperty Name="DurumMetni" ColumnName="DurumMetni" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="fn_KulupBasariRaporu" FunctionName="dbSinavOgrenciModel.Store.fn_KulupBasariRaporu">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.fn_KulupBasariRaporu_Result">
+                <ScalarProperty Name="KULUPAD" ColumnName="KULUPAD" />
+                <ScalarProperty Name="UyeSayisi" ColumnName="UyeSayisi" />
+                <ScalarProperty Name="OrtalamaBasari" ColumnName="OrtalamaBasari" />
+                <ScalarProperty Name="BasariYuzdesi" ColumnName="BasariYuzdesi" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="fn_OgrenciNotOzet" FunctionName="dbSinavOgrenciModel.Store.fn_OgrenciNotOzet">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.fn_OgrenciNotOzet_Result">
+                <ScalarProperty Name="ToplamDers" ColumnName="ToplamDers" />
+                <ScalarProperty Name="GecenDers" ColumnName="GecenDers" />
+                <ScalarProperty Name="KalanDers" ColumnName="KalanDers" />
+                <ScalarProperty Name="GenelOrt" ColumnName="GenelOrt" />
+                <ScalarProperty Name="EnYuksekNot" ColumnName="EnYuksekNot" />
+                <ScalarProperty Name="EnDusukNot" ColumnName="EnDusukNot" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="fn_OzelFiltre" FunctionName="dbSinavOgrenciModel.Store.fn_OzelFiltre">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.fn_OzelFiltre_Result">
+                <ScalarProperty Name="NOTID" ColumnName="NOTID" />
+                <ScalarProperty Name="DERS" ColumnName="DERS" />
+                <ScalarProperty Name="OGRENCI" ColumnName="OGRENCI" />
+                <ScalarProperty Name="SINAV1" ColumnName="SINAV1" />
+                <ScalarProperty Name="SINAV2" ColumnName="SINAV2" />
+                <ScalarProperty Name="SINAV3" ColumnName="SINAV3" />
+                <ScalarProperty Name="ORTALAMA" ColumnName="ORTALAMA" />
+                <ScalarProperty Name="DURUM" ColumnName="DURUM" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="fn_ZayifOgrenciler" FunctionName="dbSinavOgrenciModel.Store.fn_ZayifOgrenciler">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="dbSinavOgrenciModel.fn_ZayifOgrenciler_Result">
+                <ScalarProperty Name="OgrenciAd" ColumnName="OgrenciAd" />
+                <ScalarProperty Name="SINAV1" ColumnName="SINAV1" />
+                <ScalarProperty Name="SinifOrtalamasi" ColumnName="SinifOrtalamasi" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_OgrenciSilTam" FunctionName="dbSinavOgrenciModel.Store.sp_OgrenciSilTam" />
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
